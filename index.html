@@ -91,7 +91,16 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-Z1F43XCWLZ');
+  // Tráfego interno: abrir a página uma vez com ?interno=1 marca este navegador
+  // como interno (localStorage) e o filtro do GA4 exclui esses acessos dos relatórios.
+  try {
+    if (new URLSearchParams(location.search).get('interno') === '1') {
+      localStorage.setItem('vm_interno', '1');
+    }
+  } catch (e) {}
+  var vmInterno = false;
+  try { vmInterno = localStorage.getItem('vm_interno') === '1'; } catch (e) {}
+  gtag('config', 'G-Z1F43XCWLZ', vmInterno ? { traffic_type: 'internal' } : {});
   // Evento de clique em qualquer botão que leva ao checkout da Kiwify
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href*="pay.kiwify.com.br"]');
